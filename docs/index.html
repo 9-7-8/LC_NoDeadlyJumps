@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No Deadly Jumps: settings editor</title>
+<style>
+  :root { --bg:#0b0704; --panel:#170e07; --line:#4a2a10; --fg:#f0a35e; --dim:#b07a4a; --hot:#ff6a00; --ok:#8fd16a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 Consolas, "Courier New", monospace; }
+  header, main, footer { max-width:1200px; margin:0 auto; padding:16px; }
+  h1 { color:var(--hot); font-size:26px; margin:8px 0 4px; letter-spacing:1px; }
+  p { margin:6px 0; color:var(--dim); }
+  b { color:var(--fg); }
+  .bar { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); padding:10px 16px; }
+  .bar .in { max-width:1200px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button, label.btn, select { background:var(--panel); color:var(--fg); border:1px solid var(--line); padding:7px 12px; font:inherit; cursor:pointer; }
+  button:hover, label.btn:hover { border-color:var(--hot); color:var(--hot); }
+  #count { margin-left:auto; color:var(--dim); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); padding:10px; }
+  .card.on { border-color:var(--hot); box-shadow:0 0 10px #ff6a0040; }
+  .pics { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .pics img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; cursor:zoom-in; background:#000; }
+  .name { font-size:16px; color:var(--fg); word-break:break-all; margin-top:8px; }
+  .meta { color:var(--dim); font-size:13px; }
+  .tag { display:inline-block; font-size:11px; padding:1px 6px; border:1px solid var(--line); margin-left:6px; color:var(--dim); }
+  .tick { display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; user-select:none; }
+  .tick input { width:18px; height:18px; accent-color:var(--hot); }
+  textarea { width:100%; min-height:60px; background:var(--panel); color:var(--fg); border:1px solid var(--line); font:inherit; padding:8px; }
+  pre { background:var(--panel); border:1px solid var(--line); padding:10px; overflow:auto; max-height:260px; color:var(--fg); }
+  #zoom { position:fixed; inset:0; background:#000d; display:none; align-items:center; justify-content:center; z-index:9; cursor:zoom-out; }
+  #zoom img { max-width:96vw; max-height:94vh; }
+  .ok { color:var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <h1>NO DEADLY JUMPS // SETTINGS EDITOR</h1>
+  <p>Every interior tile we found with a deadly drop or a gap you have to jump, in the interiors of our test pack (25 of 181 tiles, 11 interiors). Two pictures of each, from where a player stands.</p>
+  <p><b>Ticked = taken out.</b> Another tile of the same interior is built in its place. The ticks to start with are the mod's defaults: tiles that are an obvious jumping puzzle, or have nothing between you and the fall. Being able to fall off isn't enough on its own.</p>
+  <p>When you're done, press <b>Download settings</b> and put the file in your profile's <b>BepInEx/config</b> folder (it's called <b>nine78.nodeadlyjumps.cfg</b>; replace the old one). Or <b>Load my settings</b> first to start from yours. Only the host's settings count.</p>
+</header>
+<div class="bar"><div class="in">
+  <select id="interior"><option value="">All interiors</option></select>
+  <button id="defaults">Defaults</button>
+  <button id="none">Untick all</button>
+  <button id="all">Tick all</button>
+  <label class="btn">Load my settings<input type="file" id="load" accept=".cfg,text/plain" hidden></label>
+  <button id="download">Download settings</button>
+  <span id="count"></span>
+</div></div>
+<main>
+  <div class="grid" id="grid"></div>
+  <h2 style="color:var(--hot);font-size:18px;margin-top:28px">Other tiles to take out</h2>
+  <p>Any other tile, by name, separated by commas (for example from another interior mod). Case, spaces and underscores don't matter. The game's log lists every tile of an interior the first time it's built, in a line starting "Tiles in".</p>
+  <textarea id="extra" placeholder="e.g. SomeTileName, AnotherTile"></textarea>
+  <p style="margin-top:14px">The settings file this makes (<span id="loaded">the mod's defaults otherwise</span>):</p>
+  <pre id="out"></pre>
+  <button id="copy">Copy</button> <span id="copied" class="ok"></span>
+</main>
+<footer><p>Pictures were taken with a survey plugin in the game; tile names are the names the game uses.</p></footer>
+<div id="zoom"><img alt=""></div>
+<script>
+const TILES = [{"id": "LargeForkTileB", "interior": "Facility", "deep": 24.8, "gaps": 124, "pics": ["pics/LargeForkTileB-a.jpg", "pics/LargeForkTileB-b.jpg"]}, {"id": "CatwalkTile2x1Split", "interior": "Facility", "deep": 23.8, "gaps": 39, "pics": ["pics/CatwalkTile2x1Split-a.jpg", "pics/CatwalkTile2x1Split-b.jpg"]}, {"id": "SCPHall_HC", "interior": "SCP Foundation", "deep": 21.9, "gaps": 27, "pics": ["pics/SCPHall_HC-a.jpg", "pics/SCPHall_HC-b.jpg"]}, {"id": "SCP_3Way_HC", "interior": "SCP Foundation", "deep": 19.3, "gaps": 26, "pics": ["pics/SCP_3Way_HC-a.jpg", "pics/SCP_3Way_HC-b.jpg"]}, {"id": "StairHoleTile", "interior": "Facility", "deep": 39.4, "gaps": 25, "pics": ["pics/StairHoleTile-a.jpg", "pics/StairHoleTile-b.jpg"]}, {"id": "SCP_HC_Nuclear", "interior": "SCP Foundation", "deep": 5.8, "gaps": 11, "pics": ["pics/SCP_HC_Nuclear-a.jpg", "pics/SCP_HC_Nuclear-b.jpg"]}, {"id": "Egypt_Corridor_LavaParkour", "interior": "Tomb (Egypt)", "deep": 4.5, "gaps": 11, "pics": ["pics/Egypt_Corridor_LavaParkour-a.jpg", "pics/Egypt_Corridor_LavaParkour-b.jpg"]}, {"id": "spiralRoomContainer", "interior": "Liminal Pools", "deep": 20.3, "gaps": 10, "pics": ["pics/spiralRoomContainer-a.jpg", "pics/spiralRoomContainer-b.jpg"]}, {"id": "MineshaftStartTile", "interior": "Mineshaft", "deep": 47.6, "gaps": 8, "pics": ["pics/MineshaftStartTile-a.jpg", "pics/MineshaftStartTile-b.jpg"]}, {"id": "Egypt_RuinedRoom_Small", "interior": "Tomb (Egypt)", "deep": 3.4, "gaps": 8, "pics": ["pics/Egypt_RuinedRoom_Small-a.jpg", "pics/Egypt_RuinedRoom_Small-b.jpg"]}, {"id": "VAEgypt_RuinedRoom_Small", "interior": "Tomb (Egypt)", "deep": 3.4, "gaps": 8, "pics": ["pics/VAEgypt_RuinedRoom_Small-a.jpg", "pics/VAEgypt_RuinedRoom_Small-b.jpg"]}, {"id": "Egypt_RuinedRoom_Medium", "interior": "Tomb (Egypt)", "deep": 3.4, "gaps": 8, "pics": ["pics/Egypt_RuinedRoom_Medium-a.jpg", "pics/Egypt_RuinedRoom_Medium-b.jpg"]}, {"id": "VAEgypt_RuinedRoom_Medium", "interior": "Tomb (Egypt)", "deep": 3.4, "gaps": 8, "pics": ["pics/VAEgypt_RuinedRoom_Medium-a.jpg", "pics/VAEgypt_RuinedRoom_Medium-b.jpg"]}, {"id": "SmallStairTile", "interior": "Facility", "deep": 27.0, "gaps": 7, "pics": ["pics/SmallStairTile-a.jpg", "pics/SmallStairTile-b.jpg"]}, {"id": "Egypt_Corridor_Parkour", "interior": "Tomb (Egypt)", "deep": 2.9, "gaps": 5, "pics": ["pics/Egypt_Corridor_Parkour-a.jpg", "pics/Egypt_Corridor_Parkour-b.jpg"]}, {"id": "CircleGuyManTile", "interior": "Liminal Pools", "deep": 16.5, "gaps": 4, "pics": ["pics/CircleGuyManTile-a.jpg", "pics/CircleGuyManTile-b.jpg"]}, {"id": "CatwalkTile2x1", "interior": "Facility", "deep": 23.7, "gaps": 2, "pics": ["pics/CatwalkTile2x1-a.jpg", "pics/CatwalkTile2x1-b.jpg"]}, {"id": "NewAppTile", "interior": "Liminal Pools", "deep": 25.0, "gaps": 0, "pics": ["pics/NewAppTile-a.jpg", "pics/NewAppTile-b.jpg"]}, {"id": "TheBiggestOne", "interior": "Liminal Pools", "deep": 9.6, "gaps": 0, "pics": ["pics/TheBiggestOne-a.jpg", "pics/TheBiggestOne-b.jpg"]}, {"id": "BottomlessPlusHallway", "interior": "Liminal Pools", "deep": 20.0, "gaps": 0, "pics": ["pics/BottomlessPlusHallway-a.jpg", "pics/BottomlessPlusHallway-b.jpg"]}, {"id": "Inverse", "interior": "Liminal Pools", "deep": 20.0, "gaps": 0, "pics": ["pics/Inverse-a.jpg", "pics/Inverse-b.jpg"]}, {"id": "DoublePoolsRoom", "interior": "Liminal Pools", "deep": 10.0, "gaps": 0, "pics": ["pics/DoublePoolsRoom-a.jpg", "pics/DoublePoolsRoom-b.jpg"]}, {"id": "Apparatus room", "interior": "Site-112", "deep": 11.5, "gaps": 0, "pics": ["pics/Apparatus_room-a.jpg", "pics/Apparatus_room-b.jpg"]}, {"id": "4x4BigStairTile", "interior": "Facility", "deep": 16.4, "gaps": 0, "pics": ["pics/4x4BigStairTile-a.jpg", "pics/4x4BigStairTile-b.jpg"]}, {"id": "Catwalky", "interior": "Liminal House", "deep": 13.5, "gaps": 0, "pics": ["pics/Catwalky-a.jpg", "pics/Catwalky-b.jpg"]}];
+const DEFAULTS = ["BottomlessPlusHallway", "CatwalkTile2x1Split", "DoublePoolsRoom", "Egypt_Corridor_LavaParkour", "Inverse", "NewAppTile", "TheBiggestOne"];
+let other = {}; // other settings from a loaded file: {section: {key: value}}
+const state = {}; TILES.forEach(t => state[t.id] = DEFAULTS.includes(t.id));
+const $ = id => document.getElementById(id);
+
+const interiors = [...new Set(TILES.map(t => t.interior))].sort();
+interiors.forEach(i => { const o = document.createElement('option'); o.value = o.textContent = i; $('interior').appendChild(o); });
+
+function render() {
+  const f = $('interior').value, g = $('grid'); g.innerHTML = '';
+  const list = TILES.filter(t => !f || t.interior === f)
+    .sort((a, b) => (DEFAULTS.includes(b.id) - DEFAULTS.includes(a.id)) || a.interior.localeCompare(b.interior) || a.id.localeCompare(b.id));
+  for (const t of list) {
+    const c = document.createElement('div'); c.className = 'card' + (state[t.id] ? ' on' : '');
+    const pics = t.pics.map(p => `<img src="${p}" alt="${t.id}" loading="lazy">`).join('');
+    const tag = DEFAULTS.includes(t.id) ? '<span class="tag">default: out</span>' : '';
+    c.innerHTML = `<div class="pics">${pics}</div><div class="name">${t.id}${tag}</div>
+      <div class="meta">${t.interior} · deepest drop ${Math.round(t.deep)} m, with a kill zone${t.gaps ? ` · ${t.gaps} spots with a gap to jump` : ''}</div>
+      <label class="tick"><input type="checkbox" ${state[t.id] ? 'checked' : ''}> Take this tile out</label>`;
+    c.querySelector('input').onchange = e => { state[t.id] = e.target.checked; c.classList.toggle('on', e.target.checked); update(); };
+    c.querySelectorAll('img').forEach(im => im.onclick = () => { $('zoom').querySelector('img').src = im.src; $('zoom').style.display = 'flex'; });
+    g.appendChild(c);
+  }
+  update();
+}
+
+function cfgText() {
+  const enabled = (other.General && other.General.Enabled) || 'true';
+  const extra = $('extra').value.split(/[,;\n]/).map(s => s.trim()).filter(Boolean).join(', ');
+  let s = '## Settings file was created by plugin No Deadly Jumps\n## Plugin GUID: nine78.nodeadlyjumps\n\n[General]\n\nEnabled = ' + enabled + '\n\nAlsoRemove = ' + extra + '\n\n[Tiles]\n\n';
+  for (const t of TILES) s += `${t.id} = ${state[t.id]}\n\n`;
+  return s;
+}
+
+function update() {
+  $('count').textContent = `${Object.values(state).filter(Boolean).length} of ${TILES.length} taken out`;
+  $('out').textContent = cfgText();
+}
+
+$('interior').onchange = render;
+$('defaults').onclick = () => { TILES.forEach(t => state[t.id] = DEFAULTS.includes(t.id)); render(); };
+$('none').onclick = () => { TILES.forEach(t => state[t.id] = false); render(); };
+$('all').onclick = () => { TILES.forEach(t => state[t.id] = true); render(); };
+$('extra').oninput = update;
+$('zoom').onclick = () => $('zoom').style.display = 'none';
+$('download').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([cfgText().replace(/\n/g, '\r\n')], { type: 'text/plain' }));
+  a.download = 'nine78.nodeadlyjumps.cfg'; a.click(); URL.revokeObjectURL(a.href);
+};
+$('copy').onclick = () => navigator.clipboard.writeText(cfgText()).then(() => { $('copied').textContent = 'copied'; setTimeout(() => $('copied').textContent = '', 1500); });
+$('load').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  let section = ''; other = {};
+  for (const raw of (await file.text()).split(/\r?\n/)) {
+    const line = raw.trim(); if (!line || line.startsWith('#')) continue;
+    const m = line.match(/^\[(.+)\]$/); if (m) { section = m[1]; continue; }
+    const i = line.indexOf('='); if (i < 0) continue;
+    const key = line.slice(0, i).trim(), val = line.slice(i + 1).trim();
+    (other[section] = other[section] || {})[key] = val;
+  }
+  const tiles = other.Tiles || {};
+  TILES.forEach(t => { if (t.id in tiles) state[t.id] = tiles[t.id].toLowerCase() === 'true'; });
+  $('extra').value = (other.General && other.General.AlsoRemove) || '';
+  $('loaded').textContent = 'starting from ' + file.name;
+  render();
+};
+render();
+</script>
+</body>
+</html>

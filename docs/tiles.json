@@ -1,0 +1,252 @@
+[
+ {
+  "id": "LargeForkTileB",
+  "interior": "Facility",
+  "deep": 24.8,
+  "gaps": 124,
+  "pics": [
+   "pics/LargeForkTileB-a.jpg",
+   "pics/LargeForkTileB-b.jpg"
+  ]
+ },
+ {
+  "id": "CatwalkTile2x1Split",
+  "interior": "Facility",
+  "deep": 23.8,
+  "gaps": 39,
+  "pics": [
+   "pics/CatwalkTile2x1Split-a.jpg",
+   "pics/CatwalkTile2x1Split-b.jpg"
+  ]
+ },
+ {
+  "id": "SCPHall_HC",
+  "interior": "SCP Foundation",
+  "deep": 21.9,
+  "gaps": 27,
+  "pics": [
+   "pics/SCPHall_HC-a.jpg",
+   "pics/SCPHall_HC-b.jpg"
+  ]
+ },
+ {
+  "id": "SCP_3Way_HC",
+  "interior": "SCP Foundation",
+  "deep": 19.3,
+  "gaps": 26,
+  "pics": [
+   "pics/SCP_3Way_HC-a.jpg",
+   "pics/SCP_3Way_HC-b.jpg"
+  ]
+ },
+ {
+  "id": "StairHoleTile",
+  "interior": "Facility",
+  "deep": 39.4,
+  "gaps": 25,
+  "pics": [
+   "pics/StairHoleTile-a.jpg",
+   "pics/StairHoleTile-b.jpg"
+  ]
+ },
+ {
+  "id": "SCP_HC_Nuclear",
+  "interior": "SCP Foundation",
+  "deep": 5.8,
+  "gaps": 11,
+  "pics": [
+   "pics/SCP_HC_Nuclear-a.jpg",
+   "pics/SCP_HC_Nuclear-b.jpg"
+  ]
+ },
+ {
+  "id": "Egypt_Corridor_LavaParkour",
+  "interior": "Tomb (Egypt)",
+  "deep": 4.5,
+  "gaps": 11,
+  "pics": [
+   "pics/Egypt_Corridor_LavaParkour-a.jpg",
+   "pics/Egypt_Corridor_LavaParkour-b.jpg"
+  ]
+ },
+ {
+  "id": "spiralRoomContainer",
+  "interior": "Liminal Pools",
+  "deep": 20.3,
+  "gaps": 10,
+  "pics": [
+   "pics/spiralRoomContainer-a.jpg",
+   "pics/spiralRoomContainer-b.jpg"
+  ]
+ },
+ {
+  "id": "MineshaftStartTile",
+  "interior": "Mineshaft",
+  "deep": 47.6,
+  "gaps": 8,
+  "pics": [
+   "pics/MineshaftStartTile-a.jpg",
+   "pics/MineshaftStartTile-b.jpg"
+  ]
+ },
+ {
+  "id": "Egypt_RuinedRoom_Small",
+  "interior": "Tomb (Egypt)",
+  "deep": 3.4,
+  "gaps": 8,
+  "pics": [
+   "pics/Egypt_RuinedRoom_Small-a.jpg",
+   "pics/Egypt_RuinedRoom_Small-b.jpg"
+  ]
+ },
+ {
+  "id": "VAEgypt_RuinedRoom_Small",
+  "interior": "Tomb (Egypt)",
+  "deep": 3.4,
+  "gaps": 8,
+  "pics": [
+   "pics/VAEgypt_RuinedRoom_Small-a.jpg",
+   "pics/VAEgypt_RuinedRoom_Small-b.jpg"
+  ]
+ },
+ {
+  "id": "Egypt_RuinedRoom_Medium",
+  "interior": "Tomb (Egypt)",
+  "deep": 3.4,
+  "gaps": 8,
+  "pics": [
+   "pics/Egypt_RuinedRoom_Medium-a.jpg",
+   "pics/Egypt_RuinedRoom_Medium-b.jpg"
+  ]
+ },
+ {
+  "id": "VAEgypt_RuinedRoom_Medium",
+  "interior": "Tomb (Egypt)",
+  "deep": 3.4,
+  "gaps": 8,
+  "pics": [
+   "pics/VAEgypt_RuinedRoom_Medium-a.jpg",
+   "pics/VAEgypt_RuinedRoom_Medium-b.jpg"
+  ]
+ },
+ {
+  "id": "SmallStairTile",
+  "interior": "Facility",
+  "deep": 27.0,
+  "gaps": 7,
+  "pics": [
+   "pics/SmallStairTile-a.jpg",
+   "pics/SmallStairTile-b.jpg"
+  ]
+ },
+ {
+  "id": "Egypt_Corridor_Parkour",
+  "interior": "Tomb (Egypt)",
+  "deep": 2.9,
+  "gaps": 5,
+  "pics": [
+   "pics/Egypt_Corridor_Parkour-a.jpg",
+   "pics/Egypt_Corridor_Parkour-b.jpg"
+  ]
+ },
+ {
+  "id": "CircleGuyManTile",
+  "interior": "Liminal Pools",
+  "deep": 16.5,
+  "gaps": 4,
+  "pics": [
+   "pics/CircleGuyManTile-a.jpg",
+   "pics/CircleGuyManTile-b.jpg"
+  ]
+ },
+ {
+  "id": "CatwalkTile2x1",
+  "interior": "Facility",
+  "deep": 23.7,
+  "gaps": 2,
+  "pics": [
+   "pics/CatwalkTile2x1-a.jpg",
+   "pics/CatwalkTile2x1-b.jpg"
+  ]
+ },
+ {
+  "id": "NewAppTile",
+  "interior": "Liminal Pools",
+  "deep": 25.0,
+  "gaps": 0,
+  "pics": [
+   "pics/NewAppTile-a.jpg",
+   "pics/NewAppTile-b.jpg"
+  ]
+ },
+ {
+  "id": "TheBiggestOne",
+  "interior": "Liminal Pools",
+  "deep": 9.6,
+  "gaps": 0,
+  "pics": [
+   "pics/TheBiggestOne-a.jpg",
+   "pics/TheBiggestOne-b.jpg"
+  ]
+ },
+ {
+  "id": "BottomlessPlusHallway",
+  "interior": "Liminal Pools",
+  "deep": 20.0,
+  "gaps": 0,
+  "pics": [
+   "pics/BottomlessPlusHallway-a.jpg",
+   "pics/BottomlessPlusHallway-b.jpg"
+  ]
+ },
+ {
+  "id": "Inverse",
+  "interior": "Liminal Pools",
+  "deep": 20.0,
+  "gaps": 0,
+  "pics": [
+   "pics/Inverse-a.jpg",
+   "pics/Inverse-b.jpg"
+  ]
+ },
+ {
+  "id": "DoublePoolsRoom",
+  "interior": "Liminal Pools",
+  "deep": 10.0,
+  "gaps": 0,
+  "pics": [
+   "pics/DoublePoolsRoom-a.jpg",
+   "pics/DoublePoolsRoom-b.jpg"
+  ]
+ },
+ {
+  "id": "Apparatus room",
+  "interior": "Site-112",
+  "deep": 11.5,
+  "gaps": 0,
+  "pics": [
+   "pics/Apparatus_room-a.jpg",
+   "pics/Apparatus_room-b.jpg"
+  ]
+ },
+ {
+  "id": "4x4BigStairTile",
+  "interior": "Facility",
+  "deep": 16.4,
+  "gaps": 0,
+  "pics": [
+   "pics/4x4BigStairTile-a.jpg",
+   "pics/4x4BigStairTile-b.jpg"
+  ]
+ },
+ {
+  "id": "Catwalky",
+  "interior": "Liminal House",
+  "deep": 13.5,
+  "gaps": 0,
+  "pics": [
+   "pics/Catwalky-a.jpg",
+   "pics/Catwalky-b.jpg"
+  ]
+ }
+]
