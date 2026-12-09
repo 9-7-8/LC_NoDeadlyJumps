@@ -47,7 +47,17 @@ Changes take effect from the next moon.
 
 ## Testing
 
-Not tested in the game yet.
+Tested on v81 with the common core mods (LethalConfig, MoreCompany, LethalLevelLoader, Lategame Upgrades and others): a game test that checks the listed rooms are never built, and two game copies playing together (same interior on both).
+
+<details><summary>Every test run</summary>
+
+| Run | Result |
+|---|---|
+| Solo, game test, Experimentation | Fixed a patch that didn't run |
+| Solo, game test, Experimentation | All checks pass: six Facility rooms taken out, none built |
+| Two game copies, Experimentation | Same rooms taken out on both, 0 differences |
+
+</details>
 
 Found a bug or a room that should be on the list? Open an issue on
 [GitHub](https://github.com/9-7-8/LC_NoDeadlyJumps/issues).

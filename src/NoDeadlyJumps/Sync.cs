@@ -10,6 +10,7 @@ namespace NoDeadlyJumpsMod
     /// same tiles, or the walls would be in different places for each player. Only the host's list counts: each client
     /// asks the host for it once it has loaded, and the host sends it again when its settings change. A client that
     /// never hears back (the host doesn't have this mod) takes nothing out, like the host.</summary>
+    [HarmonyPatch]
     internal static class Sync
     {
         const string Ask = "nine78.nodeadlyjumps.ask", List = "nine78.nodeadlyjumps.list";

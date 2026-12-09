@@ -43,17 +43,23 @@ namespace NoDeadlyJumpsMod
             Log.LogInfo($"{Name} {Version} loaded; " + (!On ? "it's turned off in the settings" : list.Count == 0 ? "no tiles are set to be taken out" : "taking out: " + string.Join(", ", list)));
         }
 
+        internal static string LastFlow;
+        internal static System.Collections.Generic.List<string> LastGone = new System.Collections.Generic.List<string>();
+    }
+
+    /// <summary>The one game patch.</summary>
+    [HarmonyPatch]
+    internal static class GeneratePatch
+    {
         /// <summary>Just before DunGen builds an interior: the chosen tiles out, the rest as they were.</summary>
         [HarmonyPatch(typeof(DungeonGenerator), nameof(DungeonGenerator.Generate)), HarmonyPrefix]
         static void BeforeGenerate(DungeonGenerator __instance)
         {
             if (__instance == null || __instance.IsGenerating || __instance.DungeonFlow == null) return;
             var gone = Tiles.Apply(__instance.DungeonFlow, Sync.Current());
-            LastFlow = __instance.DungeonFlow.name; LastGone = gone;
-            Log.LogInfo($"Building {__instance.DungeonFlow.name}: " + (gone.Count == 0 ? "no tiles taken out" : "took out " + string.Join(", ", gone)));
+            Plugin.LastFlow = __instance.DungeonFlow.name; Plugin.LastGone = gone;
+            Plugin.Log.LogInfo($"Building {__instance.DungeonFlow.name}: " + (gone.Count == 0 ? "no tiles taken out" : "took out " + string.Join(", ", gone)));
         }
 
-        internal static string LastFlow;
-        internal static System.Collections.Generic.List<string> LastGone = new System.Collections.Generic.List<string>();
     }
 }
