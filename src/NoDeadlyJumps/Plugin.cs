@@ -13,7 +13,7 @@ namespace NoDeadlyJumpsMod
     [BepInDependency("ainavt.lc.lethalconfig", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.nodeadlyjumps", Name = "No Deadly Jumps", Version = "0.1.0";
+        public const string Guid = "nine78.nodeadlyjumps", Name = "No Deadly Jumps", Version = "0.1.1";
         internal const string Description = "Takes deadly jumping puzzles and unguarded deadly drops out of interiors; another tile is built in their place.";
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled;

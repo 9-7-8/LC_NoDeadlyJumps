@@ -42,6 +42,14 @@ namespace NoDeadlyJumpsMod
             ("VAEgypt_RuinedRoom_Medium", "Tomb (Egypt)", "deepest drop 3 m, with a kill zone; 8 spots where you have to jump a gap", false),
             ("Apparatus room", "Site-112", "deepest drop 12 m, with a kill zone", false),
             ("Catwalky", "Liminal House", "deepest drop 14 m, with a kill zone", false),
+            // Bozoros' circus interior (CircusFacilityFlow, LethalMatt-Bozoros), read from its bundle 2026-12-12 after the owner's play night
+            // ("there's a jumping pit on bozoros that probably needs removing?", a player died "Slipped and fell"): the Facility's stair and
+            // catwalk tiles re-dressed, each with a kill zone. Taking out the two that are on still leaves every one of its tile lists with tiles.
+            ("Circus_StairHoleTile", "Bozoros circus", "the stairwell pit, kill zone about 33 m down", true),
+            ("Circus_CatwalkTile2x1Split", "Bozoros circus", "catwalk over a drop with a gap, kill zone below", true),
+            ("Circus_SmallStairTile", "Bozoros circus", "small stairwell over a drop, kill zone about 23 m down", false),
+            ("Circus_CatwalkTile2x1", "Bozoros circus", "catwalk over a drop, kill zone below", false),
+            ("Circus_4x4BigStairTile", "Bozoros circus", "big stair room over a drop, kill zone about 12 m down", false),
         };
 
         internal const string Section = "Tiles";

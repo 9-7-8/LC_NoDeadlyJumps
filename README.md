@@ -6,7 +6,7 @@ deadly drops with nothing between you and the fall. Another tile of the same int
 **Settings editor with pictures of every tile: https://9-7-8.github.io/LC_NoDeadlyJumps/** (outside the game; it makes
 the settings file for you).
 
-- **Status:** 0.1.0, GitHub pre-release (2026-12-09). Not on Thunderstore. Not yet played by people.
+- **Status:** 0.1.1, GitHub pre-release (2026-12-12; 0.1.0 on 2026-12-09). Not on Thunderstore. Not yet played by people.
 - **Store page text:** [`release/README.md`](release/README.md).
 - **Licence:** GPL-3.0.
 
