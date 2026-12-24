@@ -34,7 +34,10 @@ parkour in the Tomb.
 Open the [settings editor](https://9-7-8.github.io/LC_NoDeadlyJumps/), tick the rooms to take out, press Download
 settings, and put the file in your profile's `BepInEx/config` folder. Or change them in game with LethalConfig.
 
-- `Enabled`: the whole mod on or off.
+- `UnlockedBy`: how the crew gets it. `AutoOn` (default): on from the start. `Store`: bought once in the terminal store
+  (`buy no deadly jumps`, `Price` $150; under EASY MODE with Store Sections), kept until the crew is fired. `CompanyRnD`:
+  researched with Company R&D (sold in the store without it). Until then, interiors are built as in the game. To turn the
+  mod off, uninstall it.
 - `AlsoRemove`: any other rooms, by name, separated by commas. The game's log lists every room of an interior the first
   time it's built, in a line starting "Tiles in".
 - `[Tiles]`: one switch per surveyed room.

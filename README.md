@@ -6,7 +6,7 @@ deadly drops with nothing between you and the fall. Another tile of the same int
 **Settings editor with pictures of every tile: https://9-7-8.github.io/LC_NoDeadlyJumps/** (outside the game; it makes
 the settings file for you).
 
-- **Status:** 0.1.1, GitHub pre-release (2026-12-12; 0.1.0 on 2026-12-09). Not on Thunderstore. Not yet played by people.
+- **Status:** 0.2.0, GitHub pre-release (2026-12-23; 0.1.1 on 2026-12-12, 0.1.0 on 2026-12-09). Not on Thunderstore. Not yet played by people.
 - **Store page text:** [`release/README.md`](release/README.md).
 - **Licence:** GPL-3.0.
 
@@ -37,7 +37,8 @@ settings editor. Any other tile can be named in `AlsoRemove`.
 
 | Section | Key | Default | What it does |
 |---|---|---|---|
-| General | Enabled | true | The whole mod on or off |
+| General | UnlockedBy | AutoOn | How the crew gets it (0.2.0): AutoOn (on from the start), Store (bought once in the terminal store, kept until fired), CompanyRnD (a one-level Company R&D project, tag `climbing`; Store without Company R&D, one log warning). No off: uninstall it |
+| General | Price | 150 | Store price (0..2000); the line is in Store Sections' EASY MODE section (order 640) |
 | General | AlsoRemove | (empty) | More tile names, separated by commas. Case, spaces, underscores and hyphens don't matter |
 | Tiles | one per surveyed tile | true for the seven above | true = taken out |
 
@@ -50,6 +51,8 @@ All of them show in LethalConfig when it's installed (soft dependency) and take 
 | Prefix on `DunGen.DungeonGenerator.Generate()` | `Plugin.BeforeGenerate`: just before an interior is built, every tile list (`TileSet.TileWeights.Weights`) the layout uses is put back as it first was, then the listed tiles are taken out of it. The lists come from `DungeonFlow.GetUsedTileSets()` (graph nodes, archetypes and branch caps) and the layout's `TileInjectionRules`. DunGen then picks another tile from the same list. A list is never emptied: if every tile in it is listed, it's left as it is and the log says so |
 | Postfix on `StartOfRound.Start` | `Sync`: each player builds the interior on their own machine from the same seed, so everyone must take out the same tiles. A client asks the host for its list (named message `nine78.nodeadlyjumps.ask`), and the host answers (`nine78.nodeadlyjumps.list`), and sends it to everyone again when its settings change. A client that gets no answer (the host doesn't have the mod) takes nothing out |
 | Log lines | `Tiles in <layout>: ...` the first time each layout is built (the names for AlsoRemove), and `Building <layout>: took out ...` each time |
+
+| `Unlock.cs` (0.2.0) | The host works out whether the mod is on (AutoOn; Store: bought, saved in the save file as `NoDeadlyJumps_Bought`, lost in `StartOfRound.ResetShip`; CompanyRnD: `CompanyRnD.Api.IsResearched("nodeadlyjumps.unlock")`, the project added with `Api.AddUnlock` and hidden with `HideProject` when not in that mode) and sends it with its mode and price (`nine78.nodeadlyjumps.unlock.*` messages); again in a `StartOfRound.StartGame` prefix, so research or a LethalConfig change counts from the next moon. While it's off the host's list is empty (`Plugin.On`), and `Unlock.Changed` sends the list again. The store line is written after `[buyableItemsList]`; `buy no deadly jumps` / `info no deadly jumps` are answered in a `ParsePlayerSentence` prefix. `Api.IsActive` for other mods |
 
 **Everyone needs the mod**, with any settings: only the host's count. Tiles placed by another mod's own
 `TileInjectionMethods` with tile lists that aren't in the layout aren't covered.
