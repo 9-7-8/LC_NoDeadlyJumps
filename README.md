@@ -1,95 +1,74 @@
 # No Deadly Jumps
 
-A Lethal Company (v81) mod that takes chosen tiles out of interiors before they're built: deadly jumping puzzles and
-deadly drops with nothing between you and the fall. Another tile of the same interior is built in each one's place.
+![Lethal Company: made for v81](https://img.shields.io/badge/Lethal%20Company-made%20for%20v81-3f9b57?style=flat-square&labelColor=1d1f24)
+[![needs: BepInEx 5](https://img.shields.io/badge/needs-BepInEx%205-3f9b57?style=flat-square&labelColor=1d1f24)](https://thunderstore.io/c/lethal-company/p/BepInEx/BepInExPack/)
+![status: pre-release](https://img.shields.io/badge/status-pre--release-3f9b57?style=flat-square&labelColor=1d1f24)
+[![licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-3f9b57?style=flat-square&labelColor=1d1f24)](https://github.com/9-7-8/LC_NoDeadlyJumps/blob/HEAD/LICENSE)
 
-**Settings editor with pictures of every tile: https://9-7-8.github.io/LC_NoDeadlyJumps/** (outside the game; it makes
-the settings file for you).
+A Lethal Company mod that removes deadly jumping puzzles and unguarded deadly drops from interiors. The rooms you
+choose are taken out before the interior is built, and another room of the same interior is built in their place.
 
-- **Status:** 0.2.1 in the source (code clean-up, not released); 0.2.0, GitHub pre-release (2026-12-23; 0.1.1 on 2026-12-12, 0.1.0 on 2026-12-09). Not on Thunderstore. Not yet played by people.
-- **Store page text:** [`release/README.md`](release/README.md).
-- **Licence:** GPL-3.0.
+**[Settings editor](https://9-7-8.github.io/LC_NoDeadlyJumps/)**: pictures of the rooms, and it makes the settings file
+for you.
 
-## Which tiles
+## What you get
 
-A survey plugin loaded every interior in our test pack (11 interiors, 181 tiles), placed each tile on its own and
-looked for drops that kill (26 m or more, or a kill zone) and for gaps a player has to jump. 25 tiles came up. Being
-able to fall isn't enough to take a tile out by default: it has to be an obvious jumping puzzle, or have nothing between
-you and the fall. Seven are taken out by default:
+- **No more parkour deaths.** The lava jumping puzzle in the Tomb, the bottomless drops in Liminal Pools, the split
+  catwalk in the Facility and the stairwell pit and split catwalk in the Bozoros circus are gone by default: rooms that
+  are a jumping puzzle, or have nothing between you and a deadly fall. Nine rooms in all.
+- **You choose the rest.** 30 rooms with deadly drops each have their own switch, and you can name any other room from
+  any interior mod.
+- **Another room takes its place.** Interiors are built as before from their own rooms. The layout never picks the
+  rooms you took out.
+- **Same interior for everyone.** The host's choice is sent to every player.
+- **Optional: earn it.** It can be on from the start (the default), bought once at the terminal (`buy no deadly jumps`,
+  $150), or researched with Company R&D.
 
-| Tile | Interior |
-|---|---|
-| BottomlessPlusHallway | Liminal Pools |
-| CatwalkTile2x1Split | Facility |
-| DoublePoolsRoom | Liminal Pools |
-| Egypt_Corridor_LavaParkour | Tomb (Egypt) |
-| Inverse | Liminal Pools |
-| NewAppTile | Liminal Pools |
-| TheBiggestOne | Liminal Pools |
+Problems this fixes: dying to a fall in the facility, bottomless pits, deadly catwalks, parkour and jumping puzzles in
+modded interiors, losing all your scrap to a missed jump, lava parkour in the Tomb.
 
-The other 18 have a switch each, off by default: LargeForkTileB, CatwalkTile2x1, StairHoleTile, SmallStairTile and
-4x4BigStairTile (Facility); MineshaftStartTile (Mineshaft); SCPHall_HC, SCP_3Way_HC and SCP_HC_Nuclear (SCP
-Foundation); spiralRoomContainer and CircleGuyManTile (Liminal Pools); Egypt_Corridor_Parkour and the four
-(VA)Egypt_RuinedRoom tiles (Tomb); Apparatus room (Site-112); Catwalky (Liminal House). Pictures of all 25 are on the
-settings editor. Any other tile can be named in `AlsoRemove`.
+## What it needs
 
-## Settings (`BepInEx/config/nine78.nodeadlyjumps.cfg`)
+- Lethal Company v81 and [BepInEx 5](https://thunderstore.io/c/lethal-company/p/BepInEx/BepInExPack/).
+- **Everyone in the lobby needs it**, because every player builds the interior on their own computer. Only the host's
+  settings count. If the host doesn't have it, nothing is taken out.
+- Works with [LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/) (settings in game),
+  [Company R&D](https://github.com/9-7-8/company-rnd) (research) and
+  [Store Sections](https://github.com/9-7-8/LC_StoreSections) (the store line goes under EASY MODE).
 
-| Section | Key | Default | What it does |
-|---|---|---|---|
-| General | UnlockedBy | AutoOn | How the crew gets it (0.2.0): AutoOn (on from the start), Store (bought once in the terminal store, kept until fired), CompanyRnD (a one-level Company R&D project, tag `climbing`; Store without Company R&D, one log warning). No off: uninstall it |
-| General | Price | 150 | Store price (0..2000); the line is in Store Sections' EASY MODE section (order 640) |
-| General | AlsoRemove | (empty) | More tile names, separated by commas. Case, spaces, underscores and hyphens don't matter |
-| Tiles | one per surveyed tile | true for the seven above | true = taken out |
+## Settings
 
-All of them show in LethalConfig when it's installed (soft dependency) and take effect from the next moon.
+Open the [settings editor](https://9-7-8.github.io/LC_NoDeadlyJumps/), tick the rooms to take out, press Download
+settings, and put the file in your profile's `BepInEx/config` folder. Or change `nine78.nodeadlyjumps.cfg` by hand or
+in LethalConfig. Changes count from the next moon.
 
-## How it works
+- `UnlockedBy`: `AutoOn` (default, on from the start), `Store` (bought once, kept until the crew is fired) or
+  `CompanyRnD` (researched; sold in the store if Company R&D isn't installed). There is no off switch: uninstall it.
+- `Price` (150): the store price.
+- `AlsoRemove`: any other rooms, by name, separated by commas. The game's log lists every room of an interior the first
+  time it's built, in a line starting "Tiles in".
+- `[Tiles]`: one switch per listed room.
 
-| What | Where |
-|---|---|
-| Prefix on `DunGen.DungeonGenerator.Generate()` | `GeneratePatch.BeforeGenerate` (Plugin.cs): just before an interior is built, every tile list (`TileSet.TileWeights.Weights`) the layout uses is put back as it first was, then the listed tiles are taken out of it. The lists come from `DungeonFlow.GetUsedTileSets()` (graph nodes, archetypes and branch caps) and the layout's `TileInjectionRules`. DunGen then picks another tile from the same list. A list is never emptied: if every tile in it is listed, it's left as it is and the log says so |
-| Postfix on `StartOfRound.Start` | `Sync`: each player builds the interior on their own machine from the same seed, so everyone must take out the same tiles. A client asks the host for its list (named message `nine78.nodeadlyjumps.ask`), and the host answers (`nine78.nodeadlyjumps.list`), and sends it to everyone again when its settings change. A client that gets no answer (the host doesn't have the mod) takes nothing out |
-| Log lines | `Tiles in <layout>: ...` the first time each layout is built (the names for AlsoRemove), and `Building <layout>: took out ...` each time |
-| `Unlock.cs` (0.2.0) | The host works out whether the mod is on (AutoOn; Store: bought, saved in the save file as `NoDeadlyJumps_Bought`, lost in `StartOfRound.ResetShip`; CompanyRnD: `CompanyRnD.Api.IsResearched("nodeadlyjumps.unlock")`, the project added with `Api.AddUnlock` and hidden with `HideProject` when not in that mode) and sends it with its mode and price (`nine78.nodeadlyjumps.unlock.*` messages); again in a `StartOfRound.StartGame` prefix, so research or a LethalConfig change counts from the next moon. While it's off the host's list is empty (`Plugin.On`), and `Unlock.Changed` sends the list again. The store line is written after `[buyableItemsList]`; `buy no deadly jumps` / `info no deadly jumps` are answered in a `ParsePlayerSentence` prefix. `Api.IsActive` for other mods |
+## Install
 
-Every game method patched (all Harmony, in `[HarmonyPatch]` classes):
+Download the zip from the [releases page](https://github.com/9-7-8/LC_NoDeadlyJumps/releases) and import it in your mod
+manager (r2modman or Gale: import local mod), or copy the zip's `BepInEx` folder into the game folder.
 
-| Method | Kind | Class | Why |
-|---|---|---|---|
-| `DunGen.DungeonGenerator.Generate` | prefix | `GeneratePatch` | Take the listed tiles out just before an interior is built |
-| `StartOfRound.Start` | postfix | `Sync` | The lobby is up: the host answers requests for its tile list, a client asks for it |
-| `StartOfRound.Start` | postfix | `Unlock` | The host reads the purchase from the save and answers; a client asks for the host's state |
-| `StartOfRound.OnDestroy` | prefix | `Unlock` | Leaving the lobby: message handlers and this lobby's state are dropped |
-| `StartOfRound.StartGame` | prefix | `Unlock` | The lever: research or a changed setting counts on this moon |
-| `StartOfRound.ResetShip` | postfix | `Unlock` | Fired: the purchase is lost |
-| `GameNetworkManager.SaveGame` | postfix | `Unlock` | The purchase is saved with the ship (host) |
-| `Terminal.ParsePlayerSentence` | prefix, high priority | `Unlock` | Answers `buy` / `info no deadly jumps` |
-| `Terminal.TextPostProcess` | prefix | `Unlock` | Writes the store line after `[buyableItemsList]` |
+## Known limits
 
-**Everyone needs the mod**, with any settings: only the host's count. Tiles placed by another mod's own
-`TileInjectionMethods` with tile lists that aren't in the layout aren't covered.
-
-## Building
-
-`dotnet build -c Release src/NoDeadlyJumps`. `python -I tools/package_release.py` builds, checks the release DLL has no
-test code, and makes `release/No_Deadly_Jumps-<version>.zip`. `python -I tools/make_editor.py` rebuilds the settings
-editor (`docs/index.html`) from `docs/template.html`, `docs/tiles.json` and the defaults in `Tiles.cs`. `python -I
-tools/make_icon.py` draws the icon.
+- The settings editor shows 25 of the 30 rooms. The five Bozoros circus rooms have switches in the settings file only.
+- Rooms another mod places by its own rules, from lists that aren't part of the interior's layout, aren't covered.
+- If every room in one of an interior's lists is on your list, that list is left as it is.
 
 ## Testing
 
-Game test: Debug build only, `--ndj-test` next to Modpack Builder's smoke test (which hosts and lands), with the Core
-essentials set and Blame Finder. It adds the other five Facility tiles to `AlsoRemove`, then checks the list, that the
-patch ran for the interior just built, that none of the listed tiles was built, and that in every loaded interior the
-listed tiles are out of the lists and the rest are back.
+Tested on v81 with the common core mods: a game test that checks the listed rooms are never built, and two game copies
+playing together with the same interior on both. Only the game's own interiors were built in those tests; the modded
+interiors' rooms are matched by name and have not been built in a test. The store and research options have not been
+run in the game. Not yet played by people.
 
-**0.1.0 (2026-12-09)** (Core essentials set, Modpack Harmonizer 0.1.25, Blame Finder):
+## Licence
 
-| Run | Moon | Result |
-|---|---|---|
-| solo 1, Debug `--ndj-test` | Experimentation | 3 checks failed: the patch never ran (its class had no `[HarmonyPatch]`, so Harmony skipped it). Fixed. |
-| solo 2, Debug `--ndj-test` | Experimentation | All 6 checks pass: the Facility lost CatwalkTile2x1Split, CatwalkTile2x1, LargeForkTileB, StairHoleTile, SmallStairTile and 4x4BigStairTile; none of the 54 tiles built was on the list; in all 5 loaded layouts 33 listed tiles were out, the unlisted ones kept, and all 34 came back with an empty list. |
-| LAN, two game copies, release zip | Experimentation | The client got the host's list; both built Level1Flow without CatwalkTile2x1Split; smoke test (menu, join, land, client death, orbit): 0 host/client differences. Nothing from this mod in Blame Finder's reports. |
+[GPL-3.0](https://github.com/9-7-8/LC_NoDeadlyJumps/blob/HEAD/LICENSE).
 
-Only the game's own interiors were loaded in these runs; the modded interiors' tiles (Liminal Pools, Tomb, SCP, Site-112, Liminal House, Mineshaft start) are matched by the same names, but not yet built in a test.
+Developers: how it works, the patched game methods and the test runs are in [DEVELOPERS.md](DEVELOPERS.md).
