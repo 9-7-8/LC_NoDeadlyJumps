@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Reflection;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using HarmonyLib;
@@ -10,14 +11,14 @@ using Object = UnityEngine.Object;
 
 namespace NoDeadlyJumpsMod
 {
-    /// <summary>How the crew gets No Deadly Jumps (0.2.0, setting General/UnlockedBy). There is no "off": not installing the mod is.</summary>
+    /// <summary>How the crew gets No Deadly Jumps (setting General/UnlockedBy). There is no "off": not installing the mod is.</summary>
     public enum UnlockedBy
     {
         /// <summary>A one-time purchase in the terminal store, kept with the ship until the crew is fired.</summary>
         Store,
         /// <summary>A one-level Company R&amp;D research project (sold in the store instead when Company R&amp;D isn't installed).</summary>
         CompanyRnD,
-        /// <summary>On from the start (the default, and what 0.1.x did).</summary>
+        /// <summary>On from the start (the default).</summary>
         AutoOn,
     }
 
@@ -37,12 +38,17 @@ namespace NoDeadlyJumpsMod
         static readonly string[] Words = { "nodeadlyjumps" };
         const string AskMsg = Plugin.Guid + ".unlock.ask", StateMsg = Plugin.Guid + ".unlock.state", BuyMsg = Plugin.Guid + ".unlock.buy";
         const string HideReason = "No Deadly Jumps: not set to CompanyRnD";
+        const int SectionOrder = 640;        // after Trail Lines' section (630)
+        const int MaxPrice = 10000;          // a host's price is never trusted beyond this
+        const int MaxTypedCharacters = 35;
+        const int EmptyMessageBytes = 4;     // the "ask" and "buy" messages carry nothing
+        const int StateMessageBytes = 16;    // mode (1), price (4), bought (1), active (1), with room to spare
 
         internal static ConfigEntry<UnlockedBy> ModeEntry;
         internal static ConfigEntry<int> PriceEntry;
         /// <summary>The project's research state, when Company R&amp;D is installed and took the project.</summary>
         static Func<string, bool> researched;
-        static System.Reflection.MethodInfo hide, show, turnOff;
+        static MethodInfo hide, show, turnOff;
         static bool warnedNoCrd;
 
         static bool bought, heard, hostActive;
@@ -102,7 +108,7 @@ namespace NoDeadlyJumpsMod
                     if (add == null || set == null) Plugin.Log.LogInfo("Store Sections is older than 0.2.0: the store line stays in its usual section");
                     else
                     {
-                        add.Invoke(null, new object[] { Section, Section, 640 });   // after Trail Lines (630)
+                        add.Invoke(null, new object[] { Section, Section, SectionOrder });
                         set.Invoke(null, new object[] { Title, Section });
                     }
                 }
@@ -123,7 +129,7 @@ namespace NoDeadlyJumpsMod
             }
         }
 
-        internal static int Price => Mathf.Clamp(IsHost || !heard ? PriceEntry.Value : hostPrice, 0, 10000);
+        internal static int Price => Mathf.Clamp(IsHost || !heard ? PriceEntry.Value : hostPrice, 0, MaxPrice);
         static bool ForSale => Mode == UnlockedBy.Store && !bought;
 
         /// <summary>Is the effect on now? The host's answer for everyone.</summary>
@@ -137,7 +143,8 @@ namespace NoDeadlyJumpsMod
                     case UnlockedBy.AutoOn: return true;
                     case UnlockedBy.Store: return bought;
                     default:
-                        try { return researched(ResearchId); } catch { return false; }
+                        try { return researched(ResearchId); }
+                        catch { return false; }   // Company R&D couldn't answer: treated as not researched (asked often, so no log)
                 }
             }
         }
@@ -163,7 +170,7 @@ namespace NoDeadlyJumpsMod
             {
                 if (lastActive != null) Plugin.Log.LogInfo(active ? $"{Title} is on ({mode})" : $"{Title} is off until it's {(mode == UnlockedBy.Store ? "bought" : "researched")}");
                 lastActive = active;
-                try { Changed?.Invoke(); } catch (Exception e) { Plugin.Log.LogWarning(e.GetBaseException().Message); }
+                try { Changed?.Invoke(); } catch (Exception e) { Plugin.Log.LogWarning("Couldn't pass on that the unlock changed: " + e.GetBaseException().Message); }
             }
             if (IsHost && lastSent != (mode, Price, bought, active)) SendToAll();
         }
@@ -178,7 +185,7 @@ namespace NoDeadlyJumpsMod
                 : mode == UnlockedBy.CompanyRnD ? (Active ? "Researched." : "Research it with Company R&D.")
                 : bought ? "Bought." : $"Price: ${Price}. Bought once, kept with the ship until the crew is fired.";
             if (info) return $"{Title.ToUpperInvariant()}\n\n{About}\n\n{status}";
-            if (mode == UnlockedBy.AutoOn) return $"No need: deadly jumps are already taken out on this ship.";
+            if (mode == UnlockedBy.AutoOn) return "No need: deadly jumps are already taken out on this ship.";
             if (mode == UnlockedBy.CompanyRnD) return $"{Title} isn't sold on this ship: research it with Company R&D.";
             if (bought) return $"You already have {Title}.";
             if (term.groupCredits < Price) return $"You don't have enough credits. {Title} costs ${Price}, and you have ${term.groupCredits}.";
@@ -198,7 +205,9 @@ namespace NoDeadlyJumpsMod
             return Words.Contains(string.Concat(words)) ? info : (bool?)null;
         }
 
-        [HarmonyPatch(typeof(Terminal), "ParsePlayerSentence"), HarmonyPrefix, HarmonyPriority(Priority.High)]
+        /// <summary>What the player typed at the terminal: the store line has no item behind it, so buying it and its info
+        /// page are answered here, before the game (or another mod) reads the words as something else.</summary>
+        [HarmonyPatch(typeof(Terminal), nameof(Terminal.ParsePlayerSentence)), HarmonyPrefix, HarmonyPriority(Priority.High)]
         static bool Parse(Terminal __instance, ref TerminalNode __result)
         {
             if (__instance.currentNode != null && __instance.currentNode.overrideOptions) return true;   // it's asking to confirm something else
@@ -209,7 +218,7 @@ namespace NoDeadlyJumpsMod
             if (node == null)
             {
                 node = ScriptableObject.CreateInstance<TerminalNode>();
-                node.name = "NoDeadlyJumpsStore"; node.clearPreviousText = true; node.maxCharactersToType = 35; node.hideFlags = HideFlags.HideAndDontSave;
+                node.name = "NoDeadlyJumpsStore"; node.clearPreviousText = true; node.maxCharactersToType = MaxTypedCharacters; node.hideFlags = HideFlags.HideAndDontSave;
             }
             node.displayText = "\n\n\n" + Answer(__instance, info.Value) + "\n\n";
             __result = node;
@@ -217,7 +226,7 @@ namespace NoDeadlyJumpsMod
         }
 
         /// <summary>The store line, straight after the store's item list (where Store Sections looks for other mods' lines).</summary>
-        [HarmonyPatch(typeof(Terminal), "TextPostProcess"), HarmonyPrefix]
+        [HarmonyPatch(typeof(Terminal), nameof(Terminal.TextPostProcess)), HarmonyPrefix]
         static void List(ref string modifiedDisplayText)
         {
             const string items = "[buyableItemsList]";
@@ -232,7 +241,7 @@ namespace NoDeadlyJumpsMod
             if (IsHost) { Buy(); return; }
             var msg = NetworkManager.Singleton?.CustomMessagingManager;
             if (msg == null) return;
-            using (var w = new FastBufferWriter(4, Allocator.Temp)) msg.SendNamedMessage(BuyMsg, NetworkManager.ServerClientId, w);
+            using (var w = new FastBufferWriter(EmptyMessageBytes, Allocator.Temp)) msg.SendNamedMessage(BuyMsg, NetworkManager.ServerClientId, w);
         }
 
         /// <summary>Host: someone bought it at the terminal.</summary>
@@ -248,7 +257,8 @@ namespace NoDeadlyJumpsMod
             Refresh();
         }
 
-        [HarmonyPatch(typeof(GameNetworkManager), "SaveGame"), HarmonyPostfix]
+        /// <summary>Host, whenever the game saves the ship: the purchase goes into the same save file.</summary>
+        [HarmonyPatch(typeof(GameNetworkManager), nameof(GameNetworkManager.SaveGame)), HarmonyPostfix]
         static void Save()
         {
             if (!IsHost || StartOfRound.Instance == null || GameNetworkManager.Instance == null) return;
@@ -257,7 +267,7 @@ namespace NoDeadlyJumpsMod
         }
 
         /// <summary>Everyone, when the crew is fired: the purchase goes with the rest of the ship's things.</summary>
-        [HarmonyPatch(typeof(StartOfRound), "ResetShip"), HarmonyPostfix]
+        [HarmonyPatch(typeof(StartOfRound), nameof(StartOfRound.ResetShip)), HarmonyPostfix]
         static void Fired()
         {
             if (bought) Plugin.Log.LogInfo($"Fired: {Title} was lost");
@@ -267,7 +277,7 @@ namespace NoDeadlyJumpsMod
         }
 
         /// <summary>Host, as the lever is pulled: research done since, or a setting changed, counts on this moon.</summary>
-        [HarmonyPatch(typeof(StartOfRound), "StartGame"), HarmonyPrefix]
+        [HarmonyPatch(typeof(StartOfRound), nameof(StartOfRound.StartGame)), HarmonyPrefix]
         static void BeforeMoon()
         {
             if (!IsHost) return;
@@ -276,7 +286,9 @@ namespace NoDeadlyJumpsMod
         }
 
         // ---------------- the host's state to every player ----------------
-        [HarmonyPatch(typeof(StartOfRound), "Start"), HarmonyPostfix]
+        /// <summary>The lobby has loaded: the host reads the purchase from the save and starts answering, a client asks
+        /// the host for its state.</summary>
+        [HarmonyPatch(typeof(StartOfRound), nameof(StartOfRound.Start)), HarmonyPostfix]
         static void Hook()
         {
             heard = false; bought = false; lastSent = null;
@@ -305,13 +317,14 @@ namespace NoDeadlyJumpsMod
                         heard = true;
                         Refresh();
                     });
-                    using (var w = new FastBufferWriter(4, Allocator.Temp)) msg.SendNamedMessage(AskMsg, NetworkManager.ServerClientId, w);
+                    using (var w = new FastBufferWriter(EmptyMessageBytes, Allocator.Temp)) msg.SendNamedMessage(AskMsg, NetworkManager.ServerClientId, w);
                 }
             }
             Refresh();
         }
 
-        [HarmonyPatch(typeof(StartOfRound), "OnDestroy"), HarmonyPrefix]
+        /// <summary>Leaving the lobby: the message handlers go, and nothing of this lobby's state is carried into the next.</summary>
+        [HarmonyPatch(typeof(StartOfRound), nameof(StartOfRound.OnDestroy)), HarmonyPrefix]
         static void Unhook()
         {
             var msg = NetworkManager.Singleton?.CustomMessagingManager;
@@ -325,7 +338,7 @@ namespace NoDeadlyJumpsMod
         {
             var msg = NetworkManager.Singleton?.CustomMessagingManager;
             if (msg == null || client == NetworkManager.ServerClientId) return;
-            using (var w = new FastBufferWriter(16, Allocator.Temp))
+            using (var w = new FastBufferWriter(StateMessageBytes, Allocator.Temp))
             {
                 w.WriteValueSafe((byte)Mode); w.WriteValueSafe(Price); w.WriteValueSafe(bought); w.WriteValueSafe(Active);
                 msg.SendNamedMessage(StateMsg, client, w, NetworkDelivery.ReliableSequenced);

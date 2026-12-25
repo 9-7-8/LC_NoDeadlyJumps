@@ -53,6 +53,7 @@ namespace NoDeadlyJumpsMod
         };
 
         internal const string Section = "Tiles";
+        static readonly char[] ListSeparators = { ',', ';', '\n' };
         static readonly Dictionary<string, ConfigEntry<bool>> switches = new Dictionary<string, ConfigEntry<bool>>();
         static readonly Dictionary<TileSet, List<GameObjectChance>> originals = new Dictionary<TileSet, List<GameObjectChance>>();
         static readonly HashSet<DungeonFlow> listed = new HashSet<DungeonFlow>();
@@ -80,7 +81,7 @@ namespace NoDeadlyJumpsMod
         {
             if (!Plugin.On) return new List<string>();
             var names = Known.Where(t => switches.TryGetValue(t.name, out var e) && e.Value).Select(t => t.name).ToList();
-            foreach (var extra in (Plugin.AlsoRemove?.Value ?? "").Split(new[] { ',', ';', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            foreach (var extra in (Plugin.AlsoRemove?.Value ?? "").Split(ListSeparators, StringSplitOptions.RemoveEmptyEntries))
                 if (extra.Trim().Length > 0) names.Add(extra.Trim());
             return names.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         }

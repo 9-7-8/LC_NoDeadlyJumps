@@ -6,7 +6,7 @@ deadly drops with nothing between you and the fall. Another tile of the same int
 **Settings editor with pictures of every tile: https://9-7-8.github.io/LC_NoDeadlyJumps/** (outside the game; it makes
 the settings file for you).
 
-- **Status:** 0.2.0, GitHub pre-release (2026-12-23; 0.1.1 on 2026-12-12, 0.1.0 on 2026-12-09). Not on Thunderstore. Not yet played by people.
+- **Status:** 0.2.1 in the source (code clean-up, not released); 0.2.0, GitHub pre-release (2026-12-23; 0.1.1 on 2026-12-12, 0.1.0 on 2026-12-09). Not on Thunderstore. Not yet played by people.
 - **Store page text:** [`release/README.md`](release/README.md).
 - **Licence:** GPL-3.0.
 
@@ -48,11 +48,24 @@ All of them show in LethalConfig when it's installed (soft dependency) and take 
 
 | What | Where |
 |---|---|
-| Prefix on `DunGen.DungeonGenerator.Generate()` | `Plugin.BeforeGenerate`: just before an interior is built, every tile list (`TileSet.TileWeights.Weights`) the layout uses is put back as it first was, then the listed tiles are taken out of it. The lists come from `DungeonFlow.GetUsedTileSets()` (graph nodes, archetypes and branch caps) and the layout's `TileInjectionRules`. DunGen then picks another tile from the same list. A list is never emptied: if every tile in it is listed, it's left as it is and the log says so |
+| Prefix on `DunGen.DungeonGenerator.Generate()` | `GeneratePatch.BeforeGenerate` (Plugin.cs): just before an interior is built, every tile list (`TileSet.TileWeights.Weights`) the layout uses is put back as it first was, then the listed tiles are taken out of it. The lists come from `DungeonFlow.GetUsedTileSets()` (graph nodes, archetypes and branch caps) and the layout's `TileInjectionRules`. DunGen then picks another tile from the same list. A list is never emptied: if every tile in it is listed, it's left as it is and the log says so |
 | Postfix on `StartOfRound.Start` | `Sync`: each player builds the interior on their own machine from the same seed, so everyone must take out the same tiles. A client asks the host for its list (named message `nine78.nodeadlyjumps.ask`), and the host answers (`nine78.nodeadlyjumps.list`), and sends it to everyone again when its settings change. A client that gets no answer (the host doesn't have the mod) takes nothing out |
 | Log lines | `Tiles in <layout>: ...` the first time each layout is built (the names for AlsoRemove), and `Building <layout>: took out ...` each time |
-
 | `Unlock.cs` (0.2.0) | The host works out whether the mod is on (AutoOn; Store: bought, saved in the save file as `NoDeadlyJumps_Bought`, lost in `StartOfRound.ResetShip`; CompanyRnD: `CompanyRnD.Api.IsResearched("nodeadlyjumps.unlock")`, the project added with `Api.AddUnlock` and hidden with `HideProject` when not in that mode) and sends it with its mode and price (`nine78.nodeadlyjumps.unlock.*` messages); again in a `StartOfRound.StartGame` prefix, so research or a LethalConfig change counts from the next moon. While it's off the host's list is empty (`Plugin.On`), and `Unlock.Changed` sends the list again. The store line is written after `[buyableItemsList]`; `buy no deadly jumps` / `info no deadly jumps` are answered in a `ParsePlayerSentence` prefix. `Api.IsActive` for other mods |
+
+Every game method patched (all Harmony, in `[HarmonyPatch]` classes):
+
+| Method | Kind | Class | Why |
+|---|---|---|---|
+| `DunGen.DungeonGenerator.Generate` | prefix | `GeneratePatch` | Take the listed tiles out just before an interior is built |
+| `StartOfRound.Start` | postfix | `Sync` | The lobby is up: the host answers requests for its tile list, a client asks for it |
+| `StartOfRound.Start` | postfix | `Unlock` | The host reads the purchase from the save and answers; a client asks for the host's state |
+| `StartOfRound.OnDestroy` | prefix | `Unlock` | Leaving the lobby: message handlers and this lobby's state are dropped |
+| `StartOfRound.StartGame` | prefix | `Unlock` | The lever: research or a changed setting counts on this moon |
+| `StartOfRound.ResetShip` | postfix | `Unlock` | Fired: the purchase is lost |
+| `GameNetworkManager.SaveGame` | postfix | `Unlock` | The purchase is saved with the ship (host) |
+| `Terminal.ParsePlayerSentence` | prefix, high priority | `Unlock` | Answers `buy` / `info no deadly jumps` |
+| `Terminal.TextPostProcess` | prefix | `Unlock` | Writes the store line after `[buyableItemsList]` |
 
 **Everyone needs the mod**, with any settings: only the host's count. Tiles placed by another mod's own
 `TileInjectionMethods` with tile lists that aren't in the layout aren't covered.

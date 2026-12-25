@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+- Code clean-up; no change in behaviour.
+
 ## 0.2.0
 - **How the crew gets it** (setting `General / UnlockedBy`, replaces `General / Enabled`): `AutoOn` (default) is on from
   the start, as before. `Store` makes it a one-time purchase in the terminal store (`No Deadly Jumps`, $150 by default,

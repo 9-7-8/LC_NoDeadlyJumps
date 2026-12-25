@@ -1,6 +1,6 @@
 namespace NoDeadlyJumpsMod
 {
-    /// <summary>For other mods (0.2.0), by reflection or a soft dependency.</summary>
+    /// <summary>For other mods, by reflection or a soft dependency.</summary>
     public static class Api
     {
         /// <summary>True while the chosen tiles are taken out of interiors: always with UnlockedBy AutoOn (the default), once
